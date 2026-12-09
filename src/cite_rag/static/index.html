@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiteRAG — Citation-First Hybrid RAG &amp; Evaluation Engine</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #12192e;
+      --bg-card: #161f38;
+      --bg-input: #0e1528;
+      --border: #263252;
+      --text: #e6ecf8;
+      --text-muted: #93a2c4;
+      --accent: #60a5fa;
+      --accent-strong: #3b82f6;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border: #d8e1ef;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); color: #fff; }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: transparent;
+      color: var(--red);
+    }
+    .btn-danger:hover { border-color: var(--red); color: var(--red); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+    }
+
+    .query-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .query-input {
+      flex: 1 1 380px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.96rem;
+    }
+
+    .query-input:focus, select:focus, textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.84rem;
+    }
+
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sample-chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sample-chip.refusal {
+      border-style: dashed;
+    }
+
+    .answer-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+
+    .metrics-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: var(--text-muted);
+    }
+
+    .answer-body {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .answer-body ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .answer-body li {
+      margin-bottom: 8px;
+    }
+
+    .citation-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .citation-pill:hover {
+      background: var(--accent-strong);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .chunk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .chunk-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chunk-card.cited {
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .chunk-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .chunk-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .chunk-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .chunk-path {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .chunk-text {
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      color: var(--text);
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chunk-scores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .mono { font-family: var(--mono); font-size: 0.8rem; }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .split-layout { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.88rem;
+    }
+
+    textarea.form-control {
+      min-height: 190px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+
+    .bar-wrap {
+      width: 72px;
+      height: 7px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+    }
+
+    .toast {
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+    .toast-ok { background: var(--green-soft); color: var(--green); }
+    .toast-err { background: var(--red-soft); color: var(--red); }
+
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">CR</div>
+        <div>
+          <h1>CiteRAG</h1>
+          <p>Citation-First Hybrid RAG &amp; Evaluation Engine</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill" id="health-pill"><span class="dot"></span> Loading index...</span>
+        <button class="btn btn-sm" id="theme-toggle" type="button">Light Mode</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="query-tab" type="button">Ask &amp; Verify</button>
+      <button class="tab-btn" data-tab="docs-tab" type="button">Document Lifecycle</button>
+      <button class="tab-btn" data-tab="eval-tab" type="button">Evaluation Scorecard</button>
+    </nav>
+
+    <!-- TAB 1: QUERY & CITATIONS -->
+    <section id="query-tab" class="tab-panel active">
+      <div class="card">
+        <form id="query-form">
+          <div class="query-row">
+            <input
+              id="query-input"
+              class="query-input"
+              type="text"
+              placeholder="Ask about internal SOPs, SLAs, API limits, privacy, rollbacks, or security..."
+              required
+            />
+            <button class="btn btn-primary" type="submit" id="ask-btn">Ask CiteRAG</button>
+          </div>
+          <div class="controls-row">
+            <label>
+              Retrieval Mode:
+              <select id="mode-select">
+                <option value="hybrid_rerank" selected>Hybrid RRF + Rerank (Recommended)</option>
+                <option value="hybrid_rrf">Hybrid RRF</option>
+                <option value="dense">Dense Only</option>
+                <option value="bm25">BM25 Only</option>
+              </select>
+            </label>
+            <label>
+              Top-K:
+              <select id="topk-select">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="expansion-check" checked />
+              Domain Query Expansion
+            </label>
+          </div>
+        </form>
+        <div class="samples">
+          <span class="muted" style="font-size:0.78rem;">Try:</span>
+          <button class="sample-chip" data-q="What is the acknowledgment SLA and status update cadence for a SEV-1 outage?">SEV-1 SLA</button>
+          <button class="sample-chip" data-q="What HTTP status code and retry backoff rules apply when an API client is throttled?">API 429 Throttling</button>
+          <button class="sample-chip" data-q="How does Northstar Cloud prevent erased customer records from reappearing if a historical backup is restored?">GDPR Erasure &amp; Backups</button>
+          <button class="sample-chip" data-q="How long do Just-in-Time production elevation grants remain valid before expiring?">JIT Production Access</button>
+          <button class="sample-chip refusal" data-q="What is the company policy for employee pet insurance reimbursement?">Refusal Demo (Out-of-Scope)</button>
+        </div>
+      </div>
+
+      <div id="answer-section" style="display:none;">
+        <div class="card">
+          <div class="answer-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="status-badge" class="badge badge-green">Grounded</span>
+              <span class="muted" id="expanded-note"></span>
+            </div>
+            <div class="metrics-strip" id="answer-metrics"></div>
+          </div>
+          <div class="answer-body" id="answer-body"></div>
+          <p class="muted" style="margin:10px 0 0;font-size:0.78rem;">
+            Tip: Click any inline <span class="mono">[doc_id:section]</span> citation pill to highlight its supporting source chunk below.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Retrieved Evidence &amp; Provenance (<span id="chunk-count-label">0</span> chunks)</h3>
+          <div class="chunk-grid" id="chunk-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOCUMENT LIFECYCLE -->
+    <section id="docs-tab" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="margin:0;">Indexed Knowledge Base</h2>
+            <button class="btn btn-sm" id="refresh-docs-btn" type="button">Refresh</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Doc ID</th>
+                  <th>Version</th>
+                  <th>Chunks</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="docs-tbody">
+                <tr><td colspan="4" class="muted">Loading documents...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="editor-title">Create / Upsert Document</h2>
+          <p class="muted" style="margin-top:-4px;margin-bottom:12px;">
+            Updating an existing <span class="mono">doc_id</span> increments its version and incrementally replaces only its chunks &amp; FTS5 entries — zero full rebuilds.
+          </p>
+          <form id="doc-form">
+            <div class="form-group">
+              <label for="doc-id-input">Document ID (slug)</label>
+              <input id="doc-id-input" class="form-control mono" placeholder="e.g. remote-work-security-sop" required />
+            </div>
+            <div class="form-group">
+              <label for="doc-title-input">Title</label>
+              <input id="doc-title-input" class="form-control" placeholder="e.g. Remote Work Security SOP" required />
+            </div>
+            <div class="form-group">
+              <label for="doc-content-input">Markdown Content</label>
+              <textarea id="doc-content-input" class="form-control" placeholder="# Policy Title&#10;&#10;## Section One&#10;- Concrete verifiable rule..." required></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" type="submit">Save / Upsert Version</button>
+              <button class="btn" type="button" id="clear-form-btn">New Blank</button>
+            </div>
+            <div id="doc-toast" class="toast"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card" id="inspector-card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 id="inspector-heading" style="margin:0;">Chunk Inspector</h3>
+          <button class="btn btn-sm" id="close-inspector-btn" type="button">Close</button>
+        </div>
+        <div class="chunk-grid" id="inspector-chunks"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVAL SCORECARD -->
+    <section id="eval-tab" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">Reproducible Ablation Scorecard</h2>
+            <p class="muted" id="eval-meta" style="margin:3px 0 0;">Loading latest evaluation run...</p>
+          </div>
+          <button class="btn btn-sm" id="refresh-eval-btn" type="button">Reload Results</button>
+        </div>
+
+        <div class="kpi-grid" id="eval-kpis"></div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Configuration</th>
+                <th>Chunks</th>
+                <th>Recall@1</th>
+                <th>Recall@3</th>
+                <th>Recall@5</th>
+                <th>MRR</th>
+                <th>Citation Groundedness</th>
+                <th>Refusal Accuracy</th>
+                <th>p50 / p95 (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="eval-tbody">
+              <tr><td colspan="9" class="muted">Loading ablation table...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("cite-rag-theme") || "dark";
+    html.setAttribute("data-theme", savedTheme);
+    themeToggle.textContent = savedTheme === "dark" ? "Light Mode" : "Dark Mode";
+
+    themeToggle.addEventListener("click", () => {
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      localStorage.setItem("cite-rag-theme", next);
+      themeToggle.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "docs-tab") loadDocuments();
+        if (btn.dataset.tab === "eval-tab") loadEval();
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/health");
+        const h = await res.json();
+        document.getElementById("health-pill").innerHTML =
+          `<span class="dot"></span> ${h.document_count} docs &middot; ${h.chunk_count} chunks &middot; ${escapeHtml(h.generator_mode)}`;
+      } catch {
+        document.getElementById("health-pill").textContent = "Service unreachable";
+      }
+    }
+
+    // Query execution
+    function renderAnswerWithPills(answerText) {
+      const lines = answerText.split("\n").filter((l) => l.trim());
+      const isBulleted = lines.every((l) => l.trim().startsWith("- "));
+      const formatLine = (line) => {
+        const safe = escapeHtml(line.replace(/^- /, ""));
+        return safe.replace(/\[([a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+)\]/g, (_, tag) => {
+          return `<button type="button" class="citation-pill" data-tag="${escapeHtml(tag)}">[${escapeHtml(tag)}]</button>`;
+        });
+      };
+      if (isBulleted && lines.length > 0) {
+        return `<ul>${lines.map((l) => `<li>${formatLine(l)}</li>`).join("")}</ul>`;
+      }
+      return lines.map((l) => `<p style="margin:0 0 8px;">${formatLine(l)}</p>`).join("");
+    }
+
+    function highlightChunk(tag) {
+      document.querySelectorAll(".chunk-card").forEach((el) => el.classList.remove("highlighted"));
+      const target = document.querySelector(`.chunk-card[data-tag="${CSS.escape(tag)}"]`);
+      if (target) {
+        target.classList.add("highlighted");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    async function runQuery(questionText) {
+      const askBtn = document.getElementById("ask-btn");
+      askBtn.disabled = true;
+      askBtn.textContent = "Verifying...";
+      try {
+        const payload = {
+          query: questionText,
+          mode: document.getElementById("mode-select").value,
+          top_k: Number(document.getElementById("topk-select").value),
+          query_expansion: document.getElementById("expansion-check").checked,
+        };
+        const res = await fetch("/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        document.getElementById("answer-section").style.display = "block";
+
+        const badge = document.getElementById("status-badge");
+        if (data.refused) {
+          badge.className = "badge badge-amber";
+          badge.textContent = "Refused — Insufficient Evidence";
+        } else {
+          badge.className = "badge badge-green";
+          badge.textContent = `Grounded (${data.citations.length} citation${data.citations.length === 1 ? "" : "s"})`;
+        }
+
+        document.getElementById("expanded-note").textContent = data.expanded_query
+          ? `Expanded query applied`
+          : "";
+
+        document.getElementById("answer-metrics").innerHTML = `
+          <span>conf=${(data.confidence * 100).toFixed(0)}%</span>
+          <span>cov=${(data.lexical_coverage * 100).toFixed(0)}%</span>
+          <span>grounded=${(data.grounded_ratio * 100).toFixed(0)}%</span>
+          <span>${data.latency_ms.toFixed(1)} ms</span>
+        `;
+
+        const answerBody = document.getElementById("answer-body");
+        answerBody.innerHTML = renderAnswerWithPills(data.answer);
+        answerBody.querySelectorAll(".citation-pill").forEach((pill) => {
+          pill.addEventListener("click", () => highlightChunk(pill.dataset.tag));
+        });
+
+        const citedTags = new Set((data.citations || []).map((c) => c.tag));
+        document.getElementById("chunk-count-label").textContent = data.retrieved_chunks.length;
+        const grid = document.getElementById("chunk-grid");
+        grid.innerHTML = data.retrieved_chunks
+          .map((rc) => {
+            const c = rc.chunk;
+            const tag = `${c.doc_id}:${c.section}`;
+            const isCited = citedTags.has(tag);
+            return `
+              <article class="chunk-card ${isCited ? "cited" : ""}" data-tag="${escapeHtml(tag)}">
+                <div class="chunk-meta">
+                  <span class="chunk-tag">[${escapeHtml(tag)}]</span>
+                  <span class="badge ${isCited ? "badge-green" : "badge-blue"}">
+                    ${isCited ? "Cited" : "Candidate"} &middot; v${c.doc_version}
+                  </span>
+                </div>
+                <div class="chunk-path">${escapeHtml(c.heading_path)}</div>
+                <div class="chunk-text">${escapeHtml(c.content)}</div>
+                <div class="chunk-scores">
+                  <span>score=${rc.score.toFixed(3)}</span>
+                  <span>bm25=${rc.bm25_score.toFixed(2)}</span>
+                  <span>dense=${rc.dense_score.toFixed(3)}</span>
+                  <span>rerank=${rc.rerank_score.toFixed(3)}</span>
+                  <span>lex=${(rc.lexical_overlap * 100).toFixed(0)}%</span>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask CiteRAG";
+      }
+    }
+
+    document.getElementById("query-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("query-input").value.trim();
+      if (q) runQuery(q);
+    });
+
+    document.querySelectorAll(".sample-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = chip.dataset.q;
+        document.getElementById("query-input").value = q;
+        runQuery(q);
+      });
+    });
+
+    // Document Lifecycle
+    function showToast(msg, ok = true) {
+      const t = document.getElementById("doc-toast");
+      t.textContent = msg;
+      t.className = `toast show ${ok ? "toast-ok" : "toast-err"}`;
+    }
+
+    async function loadDocuments() {
+      const res = await fetch("/documents");
+      const docs = await res.json();
+      const tbody = document.getElementById("docs-tbody");
+      if (!docs.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">No documents indexed.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = docs
+        .map(
+          (d) => `
+          <tr>
+            <td>
+              <div class="mono" style="font-weight:700;">${escapeHtml(d.doc_id)}</div>
+              <div class="muted" style="font-size:0.78rem;">${escapeHtml(d.title)}</div>
+            </td>
+            <td><span class="badge badge-blue">v${d.version}</span></td>
+            <td class="mono">${d.chunk_count}</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="inspectDoc('${escapeHtml(d.doc_id)}')">Inspect</button>
+                <button class="btn btn-sm" onclick="editDoc('${escapeHtml(d.doc_id)}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteDoc('${escapeHtml(d.doc_id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    window.inspectDoc = async (docId) => {
+      const res = await fetch(`/documents/${encodeURIComponent(docId)}`);
+      if (!res.ok) return;
+      const doc = await res.json();
+      document.getElementById("inspector-card").style.display = "block";
+      document.getElementById("inspector-heading").textContent =
+        `Chunks for ${doc.doc_id} (v${doc.version} — ${doc.chunk_count} chunks)`;
+      document.getElementById("inspector-chunks").innerHTML = doc.chunks
+        .map(
+          (c) => `
+          <article class="chunk-card">
+            <div class="chunk-meta">
+              <span class="chunk-tag">[${escapeHtml(c.doc_id)}:${escapeHtml(c.section)}]</span>
+              <span class="muted mono">${c.token_count} words</span>
+            </div>
+            <div class="chunk-path">${escapeHtml(c.heading_path)}</div>
+            <div class="chunk-text">${escapeHtml(c.content)}</div>
+          </article>
+        `
+        )
+        .join("");
+      document.getElementById("inspector-card").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.editDoc = async (docId) => {
+      const res = await fetch(`/documents/${encodeURIComponent(docId)}`);
+      if (!res.ok) return;
+      const doc = await res.json();
+      document.getElementById("editor-title").textContent = `Edit Document (${doc.doc_id} v${doc.version})`;
+      document.getElementById("doc-id-input").value = doc.doc_id;
+      document.getElementById("doc-title-input").value = doc.title;
+      document.getElementById("doc-content-input").value = doc.content;
+      document.getElementById("doc-toast").className = "toast";
+    };
+
+    window.deleteDoc = async (docId) => {
+      if (!confirm(`Delete '${docId}' and remove all its indexed chunks and FTS5 entries?`)) return;
+      const res = await fetch(`/documents/${encodeURIComponent(docId)}`, { method: "DELETE" });
+      if (res.ok) {
+        const data = await res.json();
+        showToast(`Deleted '${data.doc_id}' (${data.removed_chunks} chunks removed).`, true);
+        loadDocuments();
+        loadHealth();
+      } else {
+        showToast("Failed to delete document.", false);
+      }
+    };
+
+    document.getElementById("doc-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        doc_id: document.getElementById("doc-id-input").value.trim(),
+        title: document.getElementById("doc-title-input").value.trim(),
+        content: document.getElementById("doc-content-input").value,
+        metadata: { source: "web-ui" },
+      };
+      const res = await fetch("/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        showToast(
+          `Document '${out.doc_id}' ${out.status} (v${out.version}, ${out.chunk_count} chunks).`,
+          true
+        );
+        loadDocuments();
+        loadHealth();
+      } else {
+        const err = await res.json().catch(() => ({ detail: "Invalid request" }));
+        showToast(typeof err.detail === "string" ? err.detail : "Validation error", false);
+      }
+    });
+
+    document.getElementById("clear-form-btn").addEventListener("click", () => {
+      document.getElementById("editor-title").textContent = "Create / Upsert Document";
+      document.getElementById("doc-form").reset();
+      document.getElementById("doc-toast").className = "toast";
+    });
+
+    document.getElementById("close-inspector-btn").addEventListener("click", () => {
+      document.getElementById("inspector-card").style.display = "none";
+    });
+    document.getElementById("refresh-docs-btn").addEventListener("click", loadDocuments);
+
+    // Evaluation Scorecard
+    function pctCell(val) {
+      const pct = (val * 100).toFixed(1);
+      return `<span class="mono">${pct}%</span><span class="bar-wrap"><span class="bar-fill" style="width:${Math.min(100, val * 100)}%"></span></span>`;
+    }
+
+    async function loadEval() {
+      const tbody = document.getElementById("eval-tbody");
+      try {
+        const res = await fetch("/eval/latest");
+        if (!res.ok) {
+          document.getElementById("eval-meta").textContent =
+            "No evaluation results found yet. Run `.venv/bin/python eval/run_eval.py`.";
+          tbody.innerHTML = `<tr><td colspan="9" class="muted">Run eval/run_eval.py to populate results.</td></tr>`;
+          return;
+        }
+        const data = await res.json();
+        document.getElementById("eval-meta").textContent =
+          `${data.dataset.total_questions} questions (${data.dataset.answerable_questions} answerable, ${data.dataset.unanswerable_questions} unanswerable) across ${data.corpus.document_count} documents · Generated ${data.generated_at}`;
+
+        const best = data.runs[data.runs.length - 1];
+        if (best) {
+          const m = best.metrics;
+          document.getElementById("eval-kpis").innerHTML = `
+            <div class="kpi"><div class="kpi-label">Recall@1 (Full Stack)</div><div class="kpi-val">${(m.recall_at_1 * 100).toFixed(1)}%</div></div>
+            <div class="kpi"><div class="kpi-label">MRR</div><div class="kpi-val">${m.mrr.toFixed(3)}</div></div>
+            <div class="kpi"><div class="kpi-label">Citation Groundedness</div><div class="kpi-val">${(m.citation_groundedness * 100).toFixed(1)}%</div></div>
+            <div class="kpi"><div class="kpi-label">Refusal Accuracy</div><div class="kpi-val">${(m.refusal_accuracy * 100).toFixed(1)}%</div></div>
+            <div class="kpi"><div class="kpi-label">p50 Latency</div><div class="kpi-val">${m.p50_latency_ms.toFixed(1)} ms</div></div>
+          `;
+        }
+
+        tbody.innerHTML = data.runs
+          .map((run, idx) => {
+            const m = run.metrics;
+            const highlight = idx === data.runs.length - 1 ? "font-weight:700;" : "";
+            return `
+              <tr style="${highlight}">
+                <td>${escapeHtml(run.label)}</td>
+                <td class="mono">${run.chunk_count}</td>
+                <td>${pctCell(m.recall_at_1)}</td>
+                <td>${pctCell(m.recall_at_3)}</td>
+                <td>${pctCell(m.recall_at_5)}</td>
+                <td class="mono">${m.mrr.toFixed(3)}</td>
+                <td>${pctCell(m.citation_groundedness)}</td>
+                <td>${pctCell(m.refusal_accuracy)}</td>
+                <td class="mono">${m.p50_latency_ms.toFixed(2)} / ${m.p95_latency_ms.toFixed(2)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="9" class="muted">Failed to load eval scorecard.</td></tr>`;
+      }
+    }
+
+    document.getElementById("refresh-eval-btn").addEventListener("click", loadEval);
+    loadHealth();
+  </script>
+</body>
+</html>

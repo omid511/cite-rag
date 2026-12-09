@@ -1,0 +1,306 @@
+[
+  {
+    "id": "q01",
+    "question": "What is the acknowledgment SLA and status update cadence for a SEV-1 outage?",
+    "answerable": true,
+    "expected_doc_id": "incident-response-sla",
+    "expected_facts": ["10 minutes", "30 minutes"],
+    "category": "incident-response"
+  },
+  {
+    "id": "q02",
+    "question": "How quickly must a blameless postmortem draft be written after a SEV-1 or SEV-2 incident?",
+    "answerable": true,
+    "expected_doc_id": "incident-response-sla",
+    "expected_facts": ["48 hours", "5 business days"],
+    "category": "incident-response"
+  },
+  {
+    "id": "q03",
+    "question": "How fast must engineers respond and publish an external status update when production completely goes down?",
+    "answerable": true,
+    "expected_doc_id": "incident-response-sla",
+    "expected_facts": ["10 minutes", "20 minutes"],
+    "category": "incident-response-paraphrase"
+  },
+  {
+    "id": "q04",
+    "question": "How long are immutable security and audit logs retained in primary storage and cold archive?",
+    "answerable": true,
+    "expected_doc_id": "data-retention-privacy",
+    "expected_facts": ["365 days", "7 years"],
+    "category": "privacy-retention"
+  },
+  {
+    "id": "q05",
+    "question": "Which secondary region is allowed for cross-region failover of EU-pinned customer workspaces?",
+    "answerable": true,
+    "expected_doc_id": "data-retention-privacy",
+    "expected_facts": ["eu-west-1", "Ireland"],
+    "category": "privacy-retention"
+  },
+  {
+    "id": "q06",
+    "question": "How often must active legal hold preservation overrides be reviewed?",
+    "answerable": true,
+    "expected_doc_id": "data-retention-privacy",
+    "expected_facts": ["90 days", "General Counsel"],
+    "category": "privacy-retention"
+  },
+  {
+    "id": "q07",
+    "question": "What is the sustained API rate limit and burst allowance for Enterprise tier workspaces?",
+    "answerable": true,
+    "expected_doc_id": "api-rate-limits-auth",
+    "expected_facts": ["3,000 requests/minute", "600 requests"],
+    "category": "api-auth"
+  },
+  {
+    "id": "q08",
+    "question": "What HTTP status code and retry backoff rules apply when an API client is throttled?",
+    "answerable": true,
+    "expected_doc_id": "api-rate-limits-auth",
+    "expected_facts": ["429", "Retry-After", "500 ms"],
+    "category": "api-auth-paraphrase"
+  },
+  {
+    "id": "q09",
+    "question": "How long do OAuth 2.0 access tokens last and what is the rotation deadline for service API keys?",
+    "answerable": true,
+    "expected_doc_id": "api-rate-limits-auth",
+    "expected_facts": ["60 minutes", "180-day"],
+    "category": "api-auth"
+  },
+  {
+    "id": "q10",
+    "question": "What canary metric thresholds automatically halt a progressive production rollout?",
+    "answerable": true,
+    "expected_doc_id": "deployment-rollback-runbook",
+    "expected_facts": ["0.5 percentage points", "35%", "2 events"],
+    "category": "deployment"
+  },
+  {
+    "id": "q11",
+    "question": "How do engineers revert a broken production release and how quickly does traffic shift back?",
+    "answerable": true,
+    "expected_doc_id": "deployment-rollback-runbook",
+    "expected_facts": ["nsctl release rollback", "3 minutes"],
+    "category": "deployment-paraphrase"
+  },
+  {
+    "id": "q12",
+    "question": "When is a new self-serve customer eligible for a full refund and who approves a $2,000 goodwill refund?",
+    "answerable": true,
+    "expected_doc_id": "billing-refund-policy",
+    "expected_facts": ["14 calendar days", "Director of Billing Operations"],
+    "category": "billing"
+  },
+  {
+    "id": "q13",
+    "question": "What SLA service credit percentage applies if monthly uptime drops to 98.5%?",
+    "answerable": true,
+    "expected_doc_id": "billing-refund-policy",
+    "expected_facts": ["25%", "98.99%"],
+    "category": "billing"
+  },
+  {
+    "id": "q14",
+    "question": "When does an overdue unpaid invoice cause a workspace to enter read-only suspension?",
+    "answerable": true,
+    "expected_doc_id": "billing-refund-policy",
+    "expected_facts": ["Day 30", "15-day"],
+    "category": "billing"
+  },
+  {
+    "id": "q15",
+    "question": "What MFA method is required for workforce SSO and is SMS OTP allowed?",
+    "answerable": true,
+    "expected_doc_id": "security-access-controls",
+    "expected_facts": ["FIDO2", "prohibited"],
+    "category": "security"
+  },
+  {
+    "id": "q16",
+    "question": "How long do Just-in-Time production elevation grants remain valid before expiring?",
+    "answerable": true,
+    "expected_doc_id": "security-access-controls",
+    "expected_facts": ["4 hours", "8 hours"],
+    "category": "security"
+  },
+  {
+    "id": "q17",
+    "question": "How frequently do database master credentials rotate and how fast is access revoked on voluntary offboarding?",
+    "answerable": true,
+    "expected_doc_id": "security-access-controls",
+    "expected_facts": ["90 days", "2 hours"],
+    "category": "security"
+  },
+  {
+    "id": "q18",
+    "question": "What security evidence and breach notification clause are required for a Tier 1 critical vendor?",
+    "answerable": true,
+    "expected_doc_id": "vendor-risk-procurement",
+    "expected_facts": ["SOC 2 Type II", "24-hour"],
+    "category": "vendor-risk"
+  },
+  {
+    "id": "q19",
+    "question": "How many days in advance must new Tier 1 subprocessors be disclosed to customers?",
+    "answerable": true,
+    "expected_doc_id": "vendor-risk-procurement",
+    "expected_facts": ["30 calendar days", "15 business days"],
+    "category": "vendor-risk"
+  },
+  {
+    "id": "q20",
+    "question": "What are the RPO and RTO targets for Tier 0 core databases?",
+    "answerable": true,
+    "expected_doc_id": "backup-disaster-recovery",
+    "expected_facts": ["5 minutes", "30 minutes"],
+    "category": "disaster-recovery"
+  },
+  {
+    "id": "q21",
+    "question": "How long are daily backup snapshots locked immutably and how often are live failover drills run?",
+    "answerable": true,
+    "expected_doc_id": "backup-disaster-recovery",
+    "expected_facts": ["35-day", "6 months"],
+    "category": "disaster-recovery"
+  },
+  {
+    "id": "q22",
+    "question": "How does Northstar Cloud prevent erased customer records from reappearing if a historical backup is restored?",
+    "answerable": true,
+    "expected_doc_id": "customer-data-export-deletion",
+    "expected_facts": ["Deletion Suppression Ledger", "35 days"],
+    "category": "dsar-erasure"
+  },
+  {
+    "id": "q23",
+    "question": "What format are workspace portability exports delivered in and when do download links expire?",
+    "answerable": true,
+    "expected_doc_id": "customer-data-export-deletion",
+    "expected_facts": ["JSONL", "72 hours"],
+    "category": "dsar-erasure"
+  },
+  {
+    "id": "q24",
+    "question": "How quickly does an unacknowledged high-urgency page escalate from Primary to Secondary and then to the Engineering Manager?",
+    "answerable": true,
+    "expected_doc_id": "oncall-escalation-playbook",
+    "expected_facts": ["5 minutes", "10 minutes"],
+    "category": "oncall"
+  },
+  {
+    "id": "q25",
+    "question": "What citation groundedness and refusal accuracy thresholds are required before shipping an AI RAG pipeline change?",
+    "answerable": true,
+    "expected_doc_id": "ai-model-governance-policy",
+    "expected_facts": ["95%", "90%"],
+    "category": "ai-governance"
+  },
+  {
+    "id": "q26",
+    "question": "When are routine production releases blocked during annual change freeze windows and who can approve an emergency exception?",
+    "answerable": true,
+    "expected_doc_id": "change-management-sop",
+    "expected_facts": ["Black Friday", "VP of Engineering", "CISO"],
+    "category": "change-management"
+  },
+  {
+    "id": "q27",
+    "question": "When do engineers receive recovery time off after being woken up overnight by production alerts?",
+    "answerable": true,
+    "expected_doc_id": "oncall-escalation-playbook",
+    "expected_facts": ["22:00", "comp-time"],
+    "category": "oncall-paraphrase"
+  },
+  {
+    "id": "q28",
+    "question": "Which security questionnaire can a moderate-risk Tier 2 supplier submit instead of a SOC 2 report?",
+    "answerable": true,
+    "expected_doc_id": "vendor-risk-procurement",
+    "expected_facts": ["CAIQ-Lite"],
+    "category": "vendor-risk-paraphrase"
+  },
+  {
+    "id": "q29",
+    "question": "How many days before expiration do TLS leaf certs auto-renew via ACME?",
+    "answerable": true,
+    "expected_doc_id": "security-access-controls",
+    "expected_facts": ["30 days", "ACME"],
+    "category": "security-exact"
+  },
+  {
+    "id": "q30",
+    "question": "What exact CLI command locks auto-deploys after reverting a broken production service?",
+    "answerable": true,
+    "expected_doc_id": "deployment-rollback-runbook",
+    "expected_facts": ["nsctl deploy freeze"],
+    "category": "deployment-exact"
+  },
+  {
+    "id": "u01",
+    "question": "What is the company policy for employee pet insurance reimbursement?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u02",
+    "question": "How many weeks of paid parental leave do full-time employees receive?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u03",
+    "question": "Where can staff reserve electric vehicle charging spaces in the San Francisco headquarters garage?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u04",
+    "question": "Can enterprise customers pay annual invoices using Bitcoin or Ethereum?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u05",
+    "question": "What is the stock option vesting cliff and equity grant schedule for senior engineers?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u06",
+    "question": "Does Northstar Cloud sign a HIPAA Business Associate Agreement for hospital EHR workloads?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u07",
+    "question": "What is the daily travel meal per diem allowance for international client trips?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  },
+  {
+    "id": "u08",
+    "question": "What NVIDIA H100 GPU quota limits apply to self-hosted Kubernetes training pods?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_facts": [],
+    "category": "out-of-scope"
+  }
+]
