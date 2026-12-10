@@ -1,17 +1,19 @@
-# CiteRAG — Citation-First Hybrid RAG & Evaluation Engine
+# Citation-First RAG
 
 [![CI](https://github.com/omid511/cite-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/omid511/cite-rag/actions/workflows/ci.yml)
 [![CD](https://github.com/omid511/cite-rag/actions/workflows/cd.yml/badge.svg)](https://github.com/omid511/cite-rag/actions/workflows/cd.yml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**CiteRAG** is a zero-secret, citation-first Retrieval-Augmented Generation engine for internal SOPs, policies, and engineering runbooks. Every emitted claim carries an inline `[doc_id:section]` citation verified post-hoc against versioned SQLite + FTS5 hybrid evidence—or triggers an explicit refusal with zero fabricated citations.
+Ask questions about local Markdown policies and inspect the cited source sections. CiteRAG combines SQLite FTS5 with dense retrieval, reranks the results, and refuses when the retrieved evidence doesn't meet its grounding thresholds. The default demo needs no LLM credentials and uses a synthetic policy corpus.
 
 ---
 
 ## Demo
 
-> *Demo walkthrough video / GIF coming soon — interactive citation verification, live document version upserts (`v1 -> v2`), out-of-scope refusal gating, and the ablation scorecard UI.*
+[![A SEV-1 policy question answered with the supporting citation](docs/demo.webp)](https://github.com/omid511/cite-rag/releases/download/v0.1.0/demo.mp4)
+
+[Watch the demo (MP4)](https://github.com/omid511/cite-rag/releases/download/v0.1.0/demo.mp4)
 
 ---
 
@@ -120,14 +122,14 @@ Pull the published multi-tagged container image directly from GitHub Container R
 
 ```bash
 docker pull ghcr.io/omid511/cite-rag:latest
-docker run --rm -p 8000:8000 ghcr.io/omid511/cite-rag:latest
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/omid511/cite-rag:latest
 ```
 
 Or build locally:
 
 ```bash
 docker build -t cite-rag .
-docker run --rm -p 8000:8000 cite-rag
+docker run --rm -p 127.0.0.1:8000:8000 cite-rag
 ```
 
 ---
