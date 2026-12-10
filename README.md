@@ -11,9 +11,9 @@ Ask questions about local Markdown policies and inspect the cited source section
 
 ## Demo
 
-[![A SEV-1 policy question answered with the supporting citation](docs/demo.webp)](https://github.com/omid511/cite-rag/releases/download/v0.1.1/demo.mp4)
+[![A SEV-1 policy question answered with the supporting citation](docs/demo.webp)](https://github.com/omid511/cite-rag/releases/download/v0.1.2/demo.mp4)
 
-[Watch the demo (MP4)](https://github.com/omid511/cite-rag/releases/download/v0.1.1/demo.mp4)
+[Watch the demo (MP4)](https://github.com/omid511/cite-rag/releases/download/v0.1.2/demo.mp4)
 
 ---
 

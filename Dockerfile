@@ -2,7 +2,9 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    CITERAG_DB_PATH=/app/data/cite_rag.db
+    CITERAG_DB_PATH=/app/data/cite_rag.db \
+    CITERAG_CORPUS_DIR=/app/data/corpus \
+    CITERAG_EVAL_RESULTS_PATH=/app/eval/results.json
 
 WORKDIR /app
 
